@@ -1,5 +1,6 @@
-# Direct dependencies pinned to the versions used to train and test this project.
-# Python 3.12.10
+# Streamlit Community Cloud installs these pinned direct dependencies.
+# Local development uses uv (see pyproject.toml + uv.lock): run `uv sync`.
+# Keep this file in sync with pyproject.toml when dependencies change.
 streamlit==1.69.0
 pandas==3.1.2
 numpy==2.6.0

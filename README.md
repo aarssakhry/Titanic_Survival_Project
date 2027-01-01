@@ -17,30 +17,33 @@ A focused, single-page Streamlit app that estimates a passenger's survival proba
 
 ## Quick start
 
-**Prerequisites:** Python 3.12 (tested with 3.12.10) and the packages in `requirements.txt`.
+**Prerequisites:** [uv](https://docs.astral.sh/uv/) (installs Python 3.12 automatically if needed; tested with Python 3.12.10). Local development uses `uv`; `requirements.txt` remains for Streamlit Community Cloud.
 
 ```powershell
 # 1. Open the project folder
 cd "C:\Users\AMIRAH ARISSA\OneDrive\Desktop\Titanic_Survival_Project"
 
-# 2. Create and activate a virtual environment (skip creation if .venv already exists)
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+# 2. Install uv once (Windows PowerShell)
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+#    macOS / Linux: curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# 3. Install dependencies
-python -m pip install -r requirements.txt
+# 3. Install the exact locked dependencies into .venv (fast, cached)
+uv sync                 # strict alternatives: uv sync --locked / uv sync --frozen
 
 # 4. Train and evaluate both models (about 50 seconds)
-python titanic_group_project.py
+uv run python titanic_group_project.py
 
 # 5. Launch the app
-python -m streamlit run app.py
+uv run streamlit run app.py
 
 # 6. Run the automated tests (optional)
-python -m unittest discover -s tests -v
+uv run python -m unittest discover -s tests -v
 ```
 
-On macOS or Linux, activate with `source .venv/bin/activate`; the remaining commands are the same. If PowerShell blocks activation, call `.\.venv\Scripts\python.exe` directly for each command.
+- `uv sync` creates or reuses `.venv` automatically, so manual `python -m venv` and activation are not required. `uv run` executes commands inside the project environment.
+- If you prefer activation: `.\.venv\Scripts\Activate.ps1` (macOS/Linux: `source .venv/bin/activate`), then omit the `uv run` prefix.
+- In this workspace uv 0.14.0 is installed at `%USERPROFILE%\.local\bin\uv.exe` and added to the user PATH. Open a new terminal so `uv` is recognized (or call that full path, e.g. `& "$env:USERPROFILE\.local\bin\uv.exe" sync`).
+- **Dependency files:** `pyproject.toml` declares dependencies and `uv.lock` locks the full graph for reproducible local installs. `requirements.txt` mirrors the direct pins and is what Streamlit Community Cloud installs from on deployment. When changing dependencies, update both: `uv add package==version` updates `pyproject.toml` + `uv.lock`, then edit `requirements.txt` to match.
 
 The project uses the Kaggle *Titanic — Machine Learning from Disaster* training file (`train.csv`, 891 labelled passengers). A copy is included at `data/train.csv`; if it is missing, download it from Kaggle and save it there.
 
@@ -123,8 +126,10 @@ Training writes three files to `artifacts/`:
 Titanic_Survival_Project/
 ├── app.py                        # Single-page Streamlit entry point, theme, bundle guard
 ├── titanic_group_project.py      # Reproducible training + evaluation CLI (LR & RF)
-├── command.md                    # Command cheat sheet
-├── requirements.txt              # Pinned direct dependencies
+├── command.md                    # Command cheat sheet (uv)
+├── pyproject.toml                # uv project metadata + pinned direct dependencies
+├── uv.lock                       # Locked dependency graph used by uv
+├── requirements.txt              # Pinned direct dependencies for Streamlit Cloud
 ├── README.md
 ├── .gitignore
 ├── .streamlit/
@@ -161,7 +166,7 @@ Titanic_Survival_Project/
 ## Tests
 
 ```powershell
-python -m unittest discover -s tests -v
+uv run python -m unittest discover -s tests -v
 ```
 
 The 37 tests cover:
@@ -171,7 +176,7 @@ The 37 tests cover:
 - production bundle contract, CV-F1 selection rule, report exports, no embedded local paths, single-prediction parity with the fitted pipelines, showcase presets, and invalid bundle handling
 - training configuration, CLI errors, and a fast end-to-end synthetic training run (patched small grids, temporary output directory)
 
-Run `python titanic_group_project.py` before the tests so the production bundle exists.
+Run `uv run python titanic_group_project.py` before the tests so the production bundle exists.
 
 ## Limitations and responsible use
 
@@ -186,11 +191,12 @@ Run `python titanic_group_project.py` before the tests so the production bundle 
 
 The project is ready for **Streamlit Community Cloud**:
 
-1. Push the repository, including `artifacts/titanic_bundle.joblib`, `assets/`, `titanic/`, `views/`, `.streamlit/config.toml`, and `requirements.txt`.
+1. Push the repository, including `artifacts/titanic_bundle.joblib`, `assets/`, `titanic/`, `views/`, `.streamlit/config.toml`, and `requirements.txt`. Keep `pyproject.toml` and `uv.lock` alongside them so local installs stay reproducible.
 2. Set the main file to `app.py` and choose Python 3.12.
 3. No secrets or environment variables are required. The app only reads the saved bundle; `data/train.csv` is not needed at runtime.
+4. Streamlit Community Cloud installs from `requirements.txt`. After changing dependencies locally with `uv add package==version`, update `requirements.txt` to match and commit both files.
 
-Model artifacts are version-sensitive. If you change dependencies, retrain with `python titanic_group_project.py`, rerun the tests, and commit the refreshed bundle and reports.
+Model artifacts are version-sensitive. If you change dependencies, retrain with `uv run python titanic_group_project.py`, rerun `uv run python -m unittest discover -s tests -v`, and commit the refreshed bundle, reports, `uv.lock`, and `requirements.txt`.
 
 ## Credits
 

@@ -4,9 +4,10 @@
 #
 # MUST STAY TRACKED / COMMITTED for deployment:
 #   app.py, titanic_group_project.py, requirements.txt, README.md
+#   pyproject.toml, uv.lock                (uv local development + locked deps)
 #   titanic/, views/, tests/
 #   assets/*.svg and assets/*.png          (logo + README screenshots)
-#   .streamlit/config.toml                 (base theme / upload settings)
+#   .streamlit/config.toml                 (base theme)
 #   artifacts/titanic_bundle.joblib        (REQUIRED by the running app)
 #   artifacts/metrics.json
 #   artifacts/model_comparison.csv
@@ -16,7 +17,7 @@
 # =============================================================================
 
 # -----------------------------------------------------------------------------
-# Virtual environments
+# Virtual environments (uv creates .venv/ — ignored; uv.lock is tracked)
 # -----------------------------------------------------------------------------
 .venv/
 venv/

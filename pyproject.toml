@@ -1,0 +1,18 @@
+[project]
+name = "titanic-survival-predictor"
+version = "1.0.0"
+description = "Single-page Streamlit app comparing Logistic Regression and Random Forest for Titanic survival prediction."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "streamlit==1.69.0",
+    "pandas==3.1.2",
+    "numpy==2.6.0",
+    "scikit-learn==1.6.1",
+    "joblib==1.6.0",
+]
+
+# This is an application, not an installable library: `uv sync` installs the
+# locked dependencies into .venv without trying to build the project itself.
+[tool.uv]
+package = false
