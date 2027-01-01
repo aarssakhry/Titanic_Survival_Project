@@ -1,0 +1,3 @@
+Model,Accuracy,Precision,Recall,F1-Score,ROC-AUC,CV F1,CV F1 Std,CV ROC-AUC,Recommended
+Logistic Regression,82.68,76.54,83.78,80.0,88.24,72.15,1.77,84.23,False
+Random Forest,82.12,79.17,77.03,78.08,89.68,74.87,4.29,85.85,True

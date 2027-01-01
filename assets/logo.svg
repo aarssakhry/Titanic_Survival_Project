@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="264" height="68" viewBox="0 0 264 68" fill="none" role="img" aria-label="Titanic Survival Predictor">
+  <defs>
+    <linearGradient id="logoRing" x1="12" y1="8" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F4FCFF"/>
+      <stop offset="1" stop-color="#69D1E0"/>
+    </linearGradient>
+    <linearGradient id="logoStar" x1="20" y1="16" x2="49" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#82DCE9"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(2 2)">
+    <circle cx="32" cy="32" r="26.5" stroke="url(#logoRing)" stroke-width="2.4"/>
+    <circle cx="32" cy="32" r="20.5" stroke="#5CC8D7" stroke-width="1" stroke-dasharray="1.5 4.2" opacity="0.65"/>
+    <g stroke="#EAF8FF" stroke-width="1.8" stroke-linecap="round" opacity="0.9">
+      <path d="M32 2.5v4.2M32 57.3v4.2M2.5 32h4.2M57.3 32h4.2"/>
+    </g>
+    <path d="M32 12.5 36.3 27.7 51.5 32 36.3 36.3 32 51.5 27.7 36.3 12.5 32 27.7 27.7 32 12.5Z" fill="url(#logoStar)"/>
+    <path d="M32 12.5 36.3 27.7 51.5 32 36.3 36.3 32 51.5V12.5Z" fill="#5CC8D7" opacity="0.7"/>
+    <circle cx="32" cy="32" r="3.3" fill="#071C33"/>
+    <circle cx="32" cy="32" r="1.35" fill="#E0B45C"/>
+  </g>
+  <text x="80" y="35" fill="#F6FCFF" font-family="Georgia, 'Times New Roman', serif" font-size="24" font-weight="700" letter-spacing="3.6">TITANIC</text>
+  <text x="81" y="51" fill="#7CD9E6" font-family="'Segoe UI', Arial, sans-serif" font-size="9.6" font-weight="600" letter-spacing="2.35">SURVIVAL PREDICTOR</text>
+</svg>

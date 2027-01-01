@@ -1,0 +1,117 @@
+# =============================================================================
+# Titanic Survival Predictor - .gitignore
+# Deployment target: Streamlit Community Cloud (deployed from a GitHub repo)
+#
+# MUST STAY TRACKED / COMMITTED for deployment:
+#   app.py, titanic_group_project.py, requirements.txt, README.md
+#   titanic/, views/, tests/
+#   assets/*.svg and assets/*.png          (logo + README screenshots)
+#   .streamlit/config.toml                 (base theme / upload settings)
+#   artifacts/titanic_bundle.joblib        (REQUIRED by the running app)
+#   artifacts/metrics.json
+#   artifacts/model_comparison.csv
+#   data/train.csv                         (not needed at runtime, kept to retrain)
+#
+# NEVER commit secrets or local-only files (see rules below).
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Virtual environments
+# -----------------------------------------------------------------------------
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# -----------------------------------------------------------------------------
+# Python caches and build output
+# -----------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+develop-eggs/
+.installed.cfg
+*.egg
+
+# -----------------------------------------------------------------------------
+# Test, lint and type-check caches
+# -----------------------------------------------------------------------------
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.hypothesis/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+nosetests.xml
+*.cover
+
+# -----------------------------------------------------------------------------
+# Notebook / Colab checkpoints
+# -----------------------------------------------------------------------------
+.ipynb_checkpoints/
+
+# -----------------------------------------------------------------------------
+# Streamlit secrets and local credentials
+# Keep .streamlit/config.toml committed; only local secrets/credentials are ignored.
+# On Streamlit Community Cloud, put secrets in the app's Secrets settings instead.
+# -----------------------------------------------------------------------------
+.streamlit/secrets.toml
+.streamlit/secrets.toml.*
+.streamlit/credentials.toml
+
+# -----------------------------------------------------------------------------
+# Environment variables and keys
+# -----------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# -----------------------------------------------------------------------------
+# Editors and OS-generated files
+# -----------------------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# -----------------------------------------------------------------------------
+# Logs and temporary files
+# -----------------------------------------------------------------------------
+*.log
+/logs/
+*.tmp
+*.bak
+*.orig
+.cache/
+
+# -----------------------------------------------------------------------------
+# Legacy prototype artifacts from the original notebook/app (project root only).
+# The production files live in artifacts/ and are intentionally NOT ignored.
+# -----------------------------------------------------------------------------
+/titanic_project.pkl
+/project_preprocessor.pkl
+/project_random_forest.pkl
+/project_logistic_regression.pkl
+/random_forest_model.pkl
+/preprocessor.pkl
+/chart_*.png
+/model_comparison.csv
