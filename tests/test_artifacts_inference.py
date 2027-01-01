@@ -8,7 +8,6 @@ import unittest
 from pathlib import Path
 
 import joblib
-import numpy as np
 import pandas as pd
 
 from titanic.artifacts import ArtifactError, load_bundle
@@ -21,7 +20,7 @@ from titanic.config import (
     SCHEMA_VERSION,
 )
 from titanic.features import build_feature_frame
-from titanic.inference import predict_batch, predict_passenger
+from titanic.inference import predict_passenger
 from titanic.validation import validate_passenger_frame
 
 CONTESTED_PROFILE = {
@@ -51,17 +50,6 @@ THIRD_CLASS_GENTLEMAN = {
     "Parch": 0,
     "Embarked": "S",
 }
-EXPECTED_BATCH_COLUMNS = [
-    "lr_survival_probability",
-    "lr_prediction",
-    "rf_survival_probability",
-    "rf_prediction",
-    "recommended_model",
-    "recommended_prediction",
-    "models_agree",
-]
-
-
 class ProductionBundleTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -197,64 +185,6 @@ class ProductionBundleTests(unittest.TestCase):
         with self.assertRaises(ValueError) as context:
             predict_passenger(self.bundle, bad)
         self.assertIn("Pclass", str(context.exception))
-
-    # ------------------------------------------------------------------
-    # Batch prediction
-    # ------------------------------------------------------------------
-    def test_batch_prediction_columns_and_consistency(self):
-        raw = pd.DataFrame(
-            [
-                FIRST_CLASS_LADY,
-                THIRD_CLASS_GENTLEMAN,
-                CONTESTED_PROFILE,
-                {"Pclass": 2, "Sex": "male", "Age": None, "Fare": None, "SibSp": 1, "Parch": 2, "Embarked": None},
-                {"Pclass": 3, "Sex": "female", "Age": 22, "Fare": 7.25, "SibSp": 1, "Parch": 1, "Embarked": "Q"},
-            ]
-        )
-        validation = validate_passenger_frame(raw)
-        self.assertTrue(validation.is_valid)
-        assert validation.frame is not None
-
-        output = predict_batch(self.bundle, validation.frame)
-        self.assertEqual(list(output.columns), EXPECTED_BATCH_COLUMNS)
-        self.assertEqual(len(output), len(raw))
-        self.assertTrue(output.index.equals(validation.frame.index))
-
-        recommended = self.bundle["recommended_model"]
-        rec_slug = "lr" if recommended == "Logistic Regression" else "rf"
-        self.assertTrue((output["recommended_model"] == recommended).all())
-        self.assertTrue((output["recommended_prediction"] == output[f"{rec_slug}_prediction"]).all())
-
-        np.testing.assert_array_equal(
-            output["models_agree"].to_numpy(),
-            (output["lr_prediction"] == output["rf_prediction"]).to_numpy(),
-        )
-        for slug in ("lr", "rf"):
-            probabilities = output[f"{slug}_survival_probability"]
-            self.assertTrue(probabilities.between(0.0, 1.0).all())
-            expected_labels = np.where(probabilities >= 0.5, "Survived", "Did not survive")
-            np.testing.assert_array_equal(output[f"{slug}_prediction"].to_numpy(), expected_labels)
-
-        # The contested showcase must disagree; the row with missing values must
-        # still be scored via the fitted imputers.
-        self.assertFalse(bool(output.loc[2, "models_agree"]))
-        self.assertFalse(pd.isna(output.loc[3, "lr_survival_probability"]))
-        self.assertFalse(pd.isna(output.loc[3, "rf_survival_probability"]))
-        self.assertIn(output.loc[3, "lr_prediction"], ("Survived", "Did not survive"))
-        self.assertIn(output.loc[3, "rf_prediction"], ("Survived", "Did not survive"))
-
-    def test_batch_with_single_row_matches_single_prediction(self):
-        raw = pd.DataFrame([CONTESTED_PROFILE])
-        validation = validate_passenger_frame(raw)
-        assert validation.frame is not None
-        batch = predict_batch(self.bundle, validation.frame).iloc[0]
-        single = predict_passenger(self.bundle, CONTESTED_PROFILE)
-
-        self.assertAlmostEqual(batch["lr_survival_probability"], single["models"]["Logistic Regression"]["survival_probability"], places=4)
-        self.assertAlmostEqual(batch["rf_survival_probability"], single["models"]["Random Forest"]["survival_probability"], places=4)
-        self.assertEqual(batch["lr_prediction"], single["models"]["Logistic Regression"]["label"])
-        self.assertEqual(batch["rf_prediction"], single["models"]["Random Forest"]["label"])
-
 
 class ArtifactErrorTests(unittest.TestCase):
     def test_missing_bundle_has_actionable_message(self):

@@ -1,4 +1,4 @@
-"""Input validation for single-passenger and uploaded-CSV predictions."""
+"""Input validation and normalisation for passenger data."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from .config import BATCH_MAX_ROWS, EMBARKED_PORTS, INPUT_LIMITS, RAW_FEATURES
+from .config import EMBARKED_PORTS, INPUT_LIMITS, MAX_VALIDATION_ROWS, RAW_FEATURES
 
 
 @dataclass(frozen=True)
@@ -21,8 +21,8 @@ class ValidationIssue:
 
 
 @dataclass
-class BatchValidationResult:
-    """Outcome of validating an uploaded passenger manifest."""
+class ValidationResult:
+    """Outcome of validating passenger data."""
 
     total_rows: int
     frame: pd.DataFrame | None = None
@@ -79,8 +79,8 @@ def _is_integer(value: float) -> bool:
 def validate_passenger_frame(
     df: pd.DataFrame,
     *,
-    max_rows: int = BATCH_MAX_ROWS,
-) -> BatchValidationResult:
+    max_rows: int = MAX_VALIDATION_ROWS,
+) -> ValidationResult:
     """Validate raw passenger fields and return normalised values.
 
     File-level problems (for example missing columns) return no frame.
@@ -89,9 +89,9 @@ def validate_passenger_frame(
     """
 
     if not isinstance(df, pd.DataFrame):
-        return BatchValidationResult(
+        return ValidationResult(
             total_rows=0,
-            issues=[ValidationIssue(None, "File", "The upload could not be read as a table.")],
+            issues=[ValidationIssue(None, "Input", "The data could not be read as a table.")],
         )
 
     frame = df.copy()
@@ -99,26 +99,26 @@ def validate_passenger_frame(
 
     total_rows = int(len(frame))
     if total_rows == 0:
-        return BatchValidationResult(
+        return ValidationResult(
             total_rows=0,
             issues=[ValidationIssue(None, "File", "The file has a header but no passenger rows.")],
         )
 
     if total_rows > max_rows:
-        return BatchValidationResult(
+        return ValidationResult(
             total_rows=total_rows,
             issues=[
                 ValidationIssue(
                     None,
                     "File",
-                    f"The file has {total_rows:,} rows; the limit is {max_rows:,} passengers per upload.",
+                    f"The input has {total_rows:,} rows; the limit is {max_rows:,} passengers.",
                 )
             ],
         )
 
     duplicated = sorted({column for column in frame.columns if list(frame.columns).count(column) > 1})
     if duplicated:
-        return BatchValidationResult(
+        return ValidationResult(
             total_rows=total_rows,
             issues=[
                 ValidationIssue(
@@ -131,7 +131,7 @@ def validate_passenger_frame(
 
     missing = [column for column in RAW_FEATURES if column not in frame.columns]
     if missing:
-        return BatchValidationResult(
+        return ValidationResult(
             total_rows=total_rows,
             issues=[
                 ValidationIssue(
@@ -257,7 +257,7 @@ def validate_passenger_frame(
 
     if issues:
         # No partial predictions: an invalid file must be fixed before use.
-        return BatchValidationResult(total_rows=total_rows, frame=None, issues=issues)
+        return ValidationResult(total_rows=total_rows, frame=None, issues=issues)
 
     clean = clean.astype(
         {
@@ -270,4 +270,4 @@ def validate_passenger_frame(
             "Embarked": "object",
         }
     )
-    return BatchValidationResult(total_rows=total_rows, frame=clean, issues=[])
+    return ValidationResult(total_rows=total_rows, frame=clean, issues=[])

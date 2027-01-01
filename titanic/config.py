@@ -28,7 +28,7 @@ SCHEMA_VERSION = 1
 APP_NAME = "Titanic Survival Predictor"
 TARGET = "Survived"
 
-# Friendly fields collected from a passenger / uploaded CSV.
+# Friendly fields collected from the passenger form.
 RAW_FEATURES = ["Pclass", "Sex", "Age", "Fare", "SibSp", "Parch", "Embarked"]
 
 # Ordered columns handed to the fitted preprocessing pipeline.
@@ -38,14 +38,12 @@ BINARY_FEATURES = ["Sex"]
 CATEGORICAL_FEATURES = ["Embarked"]
 
 MODEL_NAMES = ("Logistic Regression", "Random Forest")
-MODEL_SLUGS = {"Logistic Regression": "lr", "Random Forest": "rf"}
 MODEL_COLORS = {"Logistic Regression": "#1F5D99", "Random Forest": "#3BA7B8"}
-MODEL_SHORT_NAMES = {"Logistic Regression": "Logistic Regression", "Random Forest": "Random Forest"}
 
 SEX_ENCODING = {"female": 0, "male": 1}
 EMBARKED_PORTS = {"S": "Southampton", "C": "Cherbourg", "Q": "Queenstown"}
 
-# Historical-plausible input limits enforced by the UI and CSV validator.
+# Historical-plausible input limits enforced by the form and validator.
 # (Training data ranges are narrower: Age 0.42-80, Fare 0-512.33, SibSp 0-8,
 # Parch 0-6.)
 INPUT_LIMITS = {
@@ -55,8 +53,7 @@ INPUT_LIMITS = {
     "Parch": {"min": 0, "max": 10},
 }
 
-BATCH_MAX_ROWS = 5000
-BATCH_MAX_FILE_MB = 5
+MAX_VALIDATION_ROWS = 5000
 
 # ---------------------------------------------------------------------------
 # Training configuration
@@ -65,40 +62,6 @@ RANDOM_STATE = 42
 TEST_SIZE = 0.2
 CV_FOLDS = 5
 SELECTION_METRIC = "f1"
-
-# Short, human-friendly labels for model inputs.
-FEATURE_INFO = {
-    "Pclass": {
-        "title": "Passenger class",
-        "short": "Class",
-        "description": "A proxy for socioeconomic status: 1st, 2nd or 3rd class.",
-    },
-    "Sex": {
-        "title": "Sex",
-        "short": "Sex",
-        "description": "Recorded as female or male on the passenger list.",
-    },
-    "Age": {
-        "title": "Age",
-        "short": "Age",
-        "description": "Age in years. Missing training values were imputed with the median.",
-    },
-    "Fare": {
-        "title": "Ticket fare",
-        "short": "Fare",
-        "description": "Passenger fare in pounds sterling (1912). Missing values were imputed.",
-    },
-    "FamilySize": {
-        "title": "Family size",
-        "short": "Family size",
-        "description": "Siblings/spouses + parents/children + the passenger (SibSp + Parch + 1).",
-    },
-    "Embarked": {
-        "title": "Port of embarkation",
-        "short": "Embarked",
-        "description": "Southampton (S), Cherbourg (C) or Queenstown (Q).",
-    },
-}
 
 # Clean labels for the one-hot encoded / preprocessed model columns.
 TRANSFORMED_FEATURE_LABELS = {

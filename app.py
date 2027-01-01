@@ -1,4 +1,4 @@
-"""Titanic Survival Predictor - Streamlit entry point.
+"""Titanic Survival Predictor - single-page Streamlit app.
 
 Run with:
     streamlit run app.py
@@ -19,9 +19,9 @@ from titanic.components import (
     sidebar_status_html,
 )
 from titanic.config import APP_NAME, ASSETS_DIR
-from titanic.navigation import build_pages
 from titanic.runtime import ArtifactError, get_bundle, get_version_warning
 from titanic.theme import inject_theme
+from views import predict
 
 st.set_page_config(
     page_title=APP_NAME,
@@ -33,7 +33,7 @@ st.set_page_config(
 inject_theme()
 
 # ---------------------------------------------------------------------------
-# Load the model bundle before building navigation. If training has not run
+# Load the model bundle before rendering the page. If training has not run
 # yet, show a branded setup screen with the exact commands instead of a
 # traceback.
 # ---------------------------------------------------------------------------
@@ -51,20 +51,16 @@ except Exception as exc:  # pragma: no cover - defensive guard for the UI
     )
     st.stop()
 
-pages = build_pages()
-
 st.logo(
     str(ASSETS_DIR / "logo.svg"),
     size="large",
     icon_image=str(ASSETS_DIR / "mark.svg"),
 )
 
-navigation = st.navigation(list(pages.values()), position="sidebar", expanded=True)
-
 with st.sidebar:
     render_html(sidebar_status_html(bundle))
 
-navigation.run()
+predict.render()
 
 version_message = get_version_warning(bundle)
 if version_message:

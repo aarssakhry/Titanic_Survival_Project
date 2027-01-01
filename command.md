@@ -21,7 +21,7 @@ python -m pip install -r requirements.txt
 #    (needs data/train.csv; takes about 50 seconds)
 python titanic_group_project.py
 
-# 6. Run the automated test suite (39 tests)
+# 6. Run the automated test suite (37 tests)
 python -m unittest discover -s tests -v
 
 # 7. Launch the Streamlit app
